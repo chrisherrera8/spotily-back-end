@@ -57,7 +57,8 @@ class SongDaoImplTest {
         SongDaoImpl dao = new SongDaoImpl();
         dao.deleteSong(song);
         List<Song> songs = dao.getSongByName(testSongName);
-        assertNull(songs);
+        assertNotNull(songs);
+        assertTrue(songs.isEmpty());
     }
 
 }

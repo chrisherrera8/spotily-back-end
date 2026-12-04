@@ -3,6 +3,8 @@ package com.chrisProjects.lyricsScraper.dao;
 import com.chrisProjects.lyricsScraper.models.Artist;
 import com.chrisProjects.lyricsScraper.models.Genre;
 import org.checkerframework.common.value.qual.StaticallyExecutable;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -11,6 +13,21 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ArtistDaoImplTest {
+
+    private Artist savedArtist;
+
+    @BeforeEach
+    void addArtist(){
+        savedArtist = new Artist("Justin Beiber");
+        new ArtistDaoImpl().createArtist(savedArtist);
+    }
+
+    @AfterEach
+    void removeArtist(){
+        ArtistDaoImpl dao = new ArtistDaoImpl();
+        dao.deleteArtist(new Artist("Justin Beiber"));
+        dao.deleteArtist(new Artist("Justin Beiver")); // renamed by updateArtistTest
+    }
 
     @Test
     void createArtistTest(){
@@ -38,7 +55,7 @@ class ArtistDaoImplTest {
 
     @Test
     void getArtistByIdTest(){
-        Artist result = new ArtistDaoImpl().getArtistById(20);
+        Artist result = new ArtistDaoImpl().getArtistById(savedArtist.getArtistId());
         assertNotNull(result);
         assertEquals("Justin Beiber", result.getArtistName());
     }
@@ -46,7 +63,7 @@ class ArtistDaoImplTest {
     @Test
     void updateArtistTest(){
         ArtistDaoImpl dao = new ArtistDaoImpl();
-        Artist update = dao.getArtistById(20);
+        Artist update = dao.getArtistById(savedArtist.getArtistId());
         update.setArtistName("Justin Beiver");
         dao.updateArtist(update);
         Artist testResult = dao.getArtistByName("Justin Beiver");
