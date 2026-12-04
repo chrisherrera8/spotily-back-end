@@ -1,7 +1,6 @@
 package com.chrisProjects.lyricsScraper.services;
 
 import com.chrisProjects.lyricsScraper.Utils.Utls;
-import com.chrisProjects.lyricsScraper.WebScraper;
 import com.chrisProjects.lyricsScraper.dao.ArtistDaoImpl;
 import com.chrisProjects.lyricsScraper.dao.SongDaoImpl;
 import com.chrisProjects.lyricsScraper.models.Artist;
@@ -18,10 +17,12 @@ public class SongLyricsService {
 
     private SongDaoImpl songDao;
     private ArtistDaoImpl artistDao;
+    private LyricsClient lyricsClient;
 
     public SongLyricsService() {
         songDao = new SongDaoImpl();
         artistDao = new ArtistDaoImpl();
+        lyricsClient = new LyricsClient();
     }
 
     public String getSongLyrics(String artistName, String songName){
@@ -37,9 +38,8 @@ public class SongLyricsService {
         if(indexOfDash>0){
             songName = songName.substring(0, indexOfDash).trim();
         }
-        songName = cleanTitle(songName);
 
-        List<Song> songs = songDao.getSongByName(songName);
+        List<Song> songs = songDao.getSongByName(cleanTitle(songName));
         Song songResult = null;
         if(songs != null) {
             for (Song song : songs) {
@@ -54,11 +54,11 @@ public class SongLyricsService {
             lyrics = songResult.getSongLyrics();
             return lyrics;
         }
-        else //database doesnt have the record, let the web scraper do its thing
+        else //database doesnt have the record, get it from LRCLIB
         {
-            WebScraper singleSongWebScraper = new WebScraper(artistName, songName);
-            singleSongWebScraper.runScrapper();
-            lyrics = singleSongWebScraper.getSingleSongLyrics();
+            lyrics = lyricsClient.fetchLyrics(artistName.trim(), songName);
+            if(lyrics != null)
+                createLyricsRecord(artistNameFixed, songName, lyrics);
         }
         return lyrics;
     }

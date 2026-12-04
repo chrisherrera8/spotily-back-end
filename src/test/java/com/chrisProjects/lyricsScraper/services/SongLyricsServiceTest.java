@@ -27,16 +27,18 @@ class SongLyricsServiceTest {
         SongDaoImpl songDao = new SongDaoImpl();
         songDao.deleteSong(new Song("Test Anti Hero"));
         songDao.deleteSong(new Song("Test Wht Now"));
+        songDao.deleteSong(new Song("Hello"));
         new ArtistDaoImpl().deleteArtist(new Artist(TEST_ARTIST));
     }
 
     @Test
     void getLyricsTest(){
-        String artist =  "drake";
-        String song = "you got me";
-        String lyrics = service.getSongLyrics(artist, song);
-        assertNotNull(lyrics);
+        String artist = "Adele";
+        String song = "Hello";
 
+        String lyrics = service.getSongLyrics(artist, song);
+
+        assertNotNull(lyrics);
     }
 
     @Test
