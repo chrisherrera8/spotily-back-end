@@ -6,7 +6,6 @@ import com.chrisProjects.lyricsScraper.dao.GenreDaoIml;
 import com.chrisProjects.lyricsScraper.models.Genre;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
-import org.jboss.logging.Logger;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 

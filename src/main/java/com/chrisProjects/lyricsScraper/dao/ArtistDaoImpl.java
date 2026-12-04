@@ -18,7 +18,9 @@ public class ArtistDaoImpl implements ArtistDao {
         }
         try(Session session = HibernateUtil.getSessionFactory().openSession()){
 
-            session.save(artist);
+            Transaction transaction = session.beginTransaction();
+            session.persist(artist);
+            transaction.commit();
         }
         catch (Exception e){
             e.printStackTrace();
@@ -84,7 +86,7 @@ public class ArtistDaoImpl implements ArtistDao {
         }
         try(Session session = HibernateUtil.getSessionFactory().openSession()){
             Transaction transaction = session.beginTransaction();
-            session.update(artist);
+            session.merge(artist);
             transaction.commit();
         }catch (Exception e){
             System.out.println("--"+e.getCause());

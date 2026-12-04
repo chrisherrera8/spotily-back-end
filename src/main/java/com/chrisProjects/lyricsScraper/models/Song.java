@@ -2,7 +2,7 @@ package com.chrisProjects.lyricsScraper.models;
 
 import org.hibernate.annotations.Cascade;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 import org.hibernate.annotations.CascadeType;

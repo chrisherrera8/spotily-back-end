@@ -3,7 +3,6 @@ package com.chrisProjects.lyricsScraper.Utils;
 import com.chrisProjects.lyricsScraper.models.Artist;
 import com.chrisProjects.lyricsScraper.models.Genre;
 import com.chrisProjects.lyricsScraper.models.Song;
-import com.sun.xml.bind.api.impl.NameConverter;
 import org.hibernate.SessionFactory;
 import org.hibernate.boot.Metadata;
 import org.hibernate.boot.MetadataSources;
