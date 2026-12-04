@@ -7,7 +7,7 @@ import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.hibernate.query.Query;
 
-import javax.persistence.LockModeType;
+import jakarta.persistence.LockModeType;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,7 +19,9 @@ public class GenreDaoIml implements GenreDao{
             return ;
         }
         try(Session session = HibernateUtil.getSessionFactory().openSession()){
-            session.save(genre);
+            Transaction transaction = session.beginTransaction();
+            session.persist(genre);
+            transaction.commit();
         }
         catch (Exception e){
             System.out.println(e.getCause());
@@ -83,7 +85,7 @@ public class GenreDaoIml implements GenreDao{
         }
         try(Session session = HibernateUtil.getSessionFactory().openSession()){
             Transaction transaction = session.beginTransaction();
-            session.update(genre);
+            session.merge(genre);
             transaction.commit();
         }catch (Exception e){
             System.out.println("--"+e.getCause());
@@ -96,7 +98,7 @@ public class GenreDaoIml implements GenreDao{
 
         try(Session session = HibernateUtil.getSessionFactory().openSession()){
             Transaction transaction = session.beginTransaction();
-            session.delete(genre);
+            session.remove(genre);
             transaction.commit();
 
         }catch (Exception e){

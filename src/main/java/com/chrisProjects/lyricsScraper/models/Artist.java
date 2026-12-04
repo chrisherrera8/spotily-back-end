@@ -3,7 +3,7 @@ package com.chrisProjects.lyricsScraper.models;
 import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.CascadeType;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity(name = "artists")
 public class Artist {

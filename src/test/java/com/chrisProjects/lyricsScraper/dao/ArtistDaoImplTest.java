@@ -1,6 +1,5 @@
 package com.chrisProjects.lyricsScraper.dao;
 
-import antlr.collections.AST;
 import com.chrisProjects.lyricsScraper.models.Artist;
 import com.chrisProjects.lyricsScraper.models.Genre;
 import org.checkerframework.common.value.qual.StaticallyExecutable;

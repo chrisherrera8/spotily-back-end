@@ -16,7 +16,9 @@ public class SongDaoImpl implements SongDao {
                 || song.getSongLyrics()==null )
             return;
         try(Session session = HibernateUtil.getSessionFactory().openSession()){
-            session.save(song);
+            Transaction transaction = session.beginTransaction();
+            session.merge(song);
+            transaction.commit();
         }catch(Exception e){
             System.out.println(e.getCause());
         }

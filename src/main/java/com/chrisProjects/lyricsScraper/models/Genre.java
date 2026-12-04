@@ -1,6 +1,6 @@
 package com.chrisProjects.lyricsScraper.models;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "genres")
