@@ -9,7 +9,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import java.util.logging.Level;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -20,6 +22,9 @@ class SongLyricsServiceTest {
     private static final Lyrics TEST_LYRICS = new Lyrics("test lyrics", "[00:01.00] test lyrics");
     private static final LyricsClient ONLY_TEST_NEW_SONG = (artist, song) ->
             artist.equals(TEST_ARTIST) && song.equals("Test New Song") ? TEST_LYRICS : null;
+    private static final LyricsClient FAILED_REQUEST = (artist, song) -> {
+        throw new UncheckedIOException(new IOException("test failure"));
+    };
     private static SongLyricsService service;
 
     @BeforeAll
@@ -62,12 +67,53 @@ class SongLyricsServiceTest {
     }
 
     @Test
-    void returnsSavedLyricsWhenTimestampsCantBeFetched(){
+    void replacesOldLyricsWhenAddingTimestamps(){
+        service.createLyricsRecord(TEST_ARTIST, "Test New Song", new Lyrics("236 Contributors test lyrics", null));
+        SongLyricsService fetchingService = new SongLyricsService((artist, song) -> TEST_LYRICS);
+
+        Lyrics fetched = fetchingService.getSongLyrics(TEST_ARTIST, "Test New Song");
+        Lyrics saved = service.getSongLyrics(TEST_ARTIST, "Test New Song");
+
+        assertEquals(TEST_LYRICS, fetched);
+        assertEquals(TEST_LYRICS, saved);
+    }
+
+    @Test
+    void asksOnlyOnceForTimestampsThatDontExist(){
         service.createLyricsRecord(TEST_ARTIST, "Test New Song", new Lyrics("test lyrics", null));
+        AtomicInteger requests = new AtomicInteger();
+        SongLyricsService countingService = new SongLyricsService((artist, song) -> {
+            requests.incrementAndGet();
+            return null;
+        });
 
-        Lyrics lyrics = service.getSongLyrics(TEST_ARTIST, "Test New Song");
+        countingService.getSongLyrics(TEST_ARTIST, "Test New Song");
+        Lyrics lyrics = countingService.getSongLyrics(TEST_ARTIST, "Test New Song");
 
-        assertEquals(new Lyrics("test lyrics", null), lyrics);
+        assertEquals(1, requests.get());
+        assertEquals("test lyrics", lyrics.plain());
+    }
+
+    @Test
+    void triesAgainForTimestampsAfterFailedRequest(){
+        service.createLyricsRecord(TEST_ARTIST, "Test New Song", new Lyrics("test lyrics", null));
+        SongLyricsService failingService = new SongLyricsService(FAILED_REQUEST);
+        SongLyricsService fetchingService = new SongLyricsService((artist, song) -> TEST_LYRICS);
+
+        Lyrics duringFailure = failingService.getSongLyrics(TEST_ARTIST, "Test New Song");
+        Lyrics afterFailure = fetchingService.getSongLyrics(TEST_ARTIST, "Test New Song");
+
+        assertEquals(new Lyrics("test lyrics", null), duringFailure);
+        assertEquals(TEST_LYRICS, afterFailure);
+    }
+
+    @Test
+    void returnsNullWhenRequestForNewSongFails(){
+        SongLyricsService failingService = new SongLyricsService(FAILED_REQUEST);
+
+        Lyrics lyrics = failingService.getSongLyrics(TEST_ARTIST, "Test New Song");
+
+        assertNull(lyrics);
     }
 
     @Test

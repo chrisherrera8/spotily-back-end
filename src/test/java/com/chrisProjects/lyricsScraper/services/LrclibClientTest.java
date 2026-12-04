@@ -2,7 +2,9 @@ package com.chrisProjects.lyricsScraper.services;
 
 import com.chrisProjects.lyricsScraper.models.Lyrics;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
+import java.io.IOException;
 import java.net.http.HttpRequest;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -34,6 +36,24 @@ class LrclibClientTest {
         Lyrics lyrics = LrclibClient.parseLyrics(json);
 
         assertNull(lyrics);
+    }
+
+    @Test
+    void returnsNullWhenSongIsNotFound() throws IOException {
+        String body = "{\"statusCode\": 404, \"name\": \"TrackNotFound\"}";
+
+        Lyrics lyrics = LrclibClient.readResponse(404, body);
+
+        assertNull(lyrics);
+    }
+
+    @Test
+    void throwsWhenLrclibHasAnError(){
+        int status = 503;
+
+        Executable read = () -> LrclibClient.readResponse(status, "");
+
+        assertThrows(IOException.class, read);
     }
 
     @Test

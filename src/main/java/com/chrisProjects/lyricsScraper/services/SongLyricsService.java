@@ -9,6 +9,7 @@ import com.chrisProjects.lyricsScraper.models.Song;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
+import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -58,19 +59,32 @@ public class SongLyricsService {
         }
         else //database doesnt have the record, get it from the lyrics client
         {
-            lyrics = lyricsClient.fetchLyrics(artistName.trim(), songName);
+            try {
+                lyrics = lyricsClient.fetchLyrics(artistName.trim(), songName);
+            } catch (UncheckedIOException e) {
+                System.out.println(e.getMessage());
+            }
             if(lyrics != null)
                 createLyricsRecord(artistNameFixed, songName, lyrics);
         }
         return lyrics;
     }
 
-    /** For songs saved before timestamps were. */
+    /** For songs saved before timestamps were. Replaces the lyrics too, as old ones can include text from Genius. */
     private void addSyncedLyrics(Song song, String artistName, String songName){
-        Lyrics fetched = lyricsClient.fetchLyrics(artistName, songName);
-        if(fetched == null)
-            return;
-        song.setSyncedLyrics(fetched.synced());
+        Lyrics fetched;
+        try {
+            fetched = lyricsClient.fetchLyrics(artistName, songName);
+        } catch (UncheckedIOException e) {
+            System.out.println(e.getMessage());
+            return; // still null, so the next request tries again
+        }
+        if(fetched == null){
+            song.setSyncedLyrics(""); // don't ask again
+        } else {
+            song.setSongLyrics(fetched.plain());
+            song.setSyncedLyrics(fetched.synced());
+        }
         songDao.updateSong(song);
     }
 
