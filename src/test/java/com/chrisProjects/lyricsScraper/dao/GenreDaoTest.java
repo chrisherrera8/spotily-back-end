@@ -1,6 +1,7 @@
 package com.chrisProjects.lyricsScraper.dao;
 
 import com.chrisProjects.lyricsScraper.models.Genre;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -8,6 +9,15 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class GenreDaoTest {
+
+    @AfterEach
+    void removeGenre(){
+        GenreDaoIml dao = new GenreDaoIml();
+        Genre genre = dao.getGenreByName("Pop2"); // added by createGenreTest
+        if(genre != null){
+            dao.deleteGenre(genre);
+        }
+    }
 
     @Test
     void getGenreTest(){

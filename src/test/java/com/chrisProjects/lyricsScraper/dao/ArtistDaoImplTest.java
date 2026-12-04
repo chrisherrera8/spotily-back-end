@@ -27,6 +27,7 @@ class ArtistDaoImplTest {
         ArtistDaoImpl dao = new ArtistDaoImpl();
         dao.deleteArtist(new Artist("Red Hot Chilli Peppers"));
         dao.deleteArtist(new Artist("RHCP")); // renamed by updateArtistTest
+        dao.deleteArtist(new Artist("The beattles")); // added by createArtistTest
     }
 
     @Test
