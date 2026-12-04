@@ -10,10 +10,9 @@ CREATE TABLE artists (
 );
 
 CREATE TABLE songs (
-    song_id       SERIAL PRIMARY KEY,
-    song_name     TEXT,
-    posted        TIMESTAMP,
-    artist        INTEGER REFERENCES artists (artist_id),
-    song_lyrics   TEXT,
-    synced_lyrics TEXT
+    song_id     SERIAL PRIMARY KEY,
+    song_name   TEXT,
+    posted      TIMESTAMP,
+    artist      INTEGER REFERENCES artists (artist_id),
+    song_lyrics TEXT
 );

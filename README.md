@@ -26,8 +26,6 @@ Run the same command again to pick up code changes. To reset the database, run `
 {"artist": "Adele", "song": "Hello", "lyrics": "Hello, it's me\n...", "syncedLyrics": [{"timeMs": 6220, "text": "Hello, it's me"}, ...]}
 ```
 
-Databases created before `syncedLyrics` was added need a new column:
+## Database changes
 
-```sql
-ALTER TABLE songs ADD COLUMN IF NOT EXISTS synced_lyrics TEXT;
-```
+[Flyway](https://documentation.red-gate.com/flyway) updates the database when the app starts. To change the tables, add a file with the next number to `src/main/resources/db/migration`, such as `V3__add_album.sql`. Don't edit a file that has already run, or the app won't start.
