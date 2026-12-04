@@ -12,10 +12,20 @@ With Docker installed, run:
 docker compose up --build
 ```
 
-This builds the app, starts Postgres, and creates the tables. The server runs on port 8080:
+This builds the app, starts Postgres, and creates the tables. The server runs on port 5000:
 
 ```sh
-curl "http://localhost:8080/songLyrics?artist=Adele&songName=Hello"
+curl "http://localhost:5000/songLyrics?artist=Adele&songName=Hello"
 ```
 
 Run the same command again to pick up code changes. To reset the database, run `docker compose down -v`.
+
+`syncedLyrics` in the response has the time each line starts, in milliseconds. It's empty if LRCLIB has no timestamps for the song:
+
+```json
+{"artist": "Adele", "song": "Hello", "lyrics": "Hello, it's me\n...", "syncedLyrics": [{"timeMs": 6220, "text": "Hello, it's me"}, ...]}
+```
+
+## Database changes
+
+[Flyway](https://documentation.red-gate.com/flyway) updates the database when the app starts. To change the tables, add a file with the next number to `src/main/resources/db/migration`, such as `V3__add_album.sql`. Don't edit a file that has already run, or the app won't start.

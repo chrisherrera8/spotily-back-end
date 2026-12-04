@@ -1,5 +1,6 @@
 package com.chrisProjects.lyricsScraper.controllers;
 
+import com.chrisProjects.lyricsScraper.models.Lyrics;
 import com.chrisProjects.lyricsScraper.models.SongLyricsResponse;
 import com.chrisProjects.lyricsScraper.models.SongLyricsRequest;
 import com.chrisProjects.lyricsScraper.services.SongLyricsService;
@@ -27,12 +28,12 @@ public class ApiController {
 //        HttpHeaders headers = new HttpHeaders();
 //        headers.set("Access-Control-Allow-Origin", "*");
 
-        String lyrics = lyricsService.getSongLyrics(artistName, songName);
+        Lyrics lyrics = lyricsService.getSongLyrics(artistName, songName);
         if(lyrics==null){
             System.out.println("No content");
             return new ResponseEntity( HttpStatus.NO_CONTENT);
         }
-        SongLyricsResponse body = new SongLyricsResponse(artistName, songName, lyrics);
+        SongLyricsResponse body = new SongLyricsResponse(artistName, songName, lyrics.plain(), lyrics.syncedLines());
 
 
 
