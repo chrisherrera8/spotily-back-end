@@ -1,6 +1,7 @@
 package com.chrisProjects.lyricsScraper;
 
 import com.chrisProjects.lyricsScraper.Utils.Utls;
+import com.chrisProjects.lyricsScraper.models.Lyrics;
 import com.chrisProjects.lyricsScraper.models.Song;
 import com.chrisProjects.lyricsScraper.services.LrclibClient;
 import com.chrisProjects.lyricsScraper.services.SongLyricsService;
@@ -92,7 +93,7 @@ public class WebScraper {
                 String lyrics = songAndLyrics[1].replace('-', ' ');
                 if(singleSong!=null)
                     this.singleSongLyrics = lyrics;
-                lyricsService.createLyricsRecord(artist, songName, lyrics);
+                lyricsService.createLyricsRecord(artist, songName, new Lyrics(lyrics, null));
             } catch (InterruptedException e) {
                 e.printStackTrace();
             } catch (ExecutionException e) {

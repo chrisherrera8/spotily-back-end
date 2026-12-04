@@ -43,6 +43,17 @@ public class SongDaoImpl implements SongDao {
     }
 
     @Override
+    public void updateSong(Song song) {
+        try(Session session = HibernateUtil.getSessionFactory().openSession()){
+            Transaction transaction = session.beginTransaction();
+            session.merge(song);
+            transaction.commit();
+        }catch(Exception e){
+            System.out.println(e.getCause());
+        }
+    }
+
+    @Override
     public void deleteSong(Song song) {
         if(song==null){
             return;

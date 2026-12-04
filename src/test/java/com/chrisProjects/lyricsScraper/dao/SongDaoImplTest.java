@@ -66,6 +66,18 @@ class SongDaoImplTest {
     }
 
     @Test
+    void updateSongChangesTheSavedSong(){
+        Song song = dao.getSongByName(testSongName).get(0);
+        song.setSyncedLyrics("[00:01.00] x");
+
+        dao.updateSong(song);
+
+        List<Song> songs = dao.getSongByName(testSongName);
+        assertEquals(1, songs.size());
+        assertEquals("[00:01.00] x", songs.get(0).getSyncedLyrics());
+    }
+
+    @Test
     void deleteSongTest (){
         Song song = new Song(testSongName);
         SongDaoImpl dao = new SongDaoImpl();

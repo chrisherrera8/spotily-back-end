@@ -4,6 +4,7 @@ import com.chrisProjects.lyricsScraper.Utils.Utls;
 import com.chrisProjects.lyricsScraper.dao.ArtistDaoImpl;
 import com.chrisProjects.lyricsScraper.dao.SongDaoImpl;
 import com.chrisProjects.lyricsScraper.models.Artist;
+import com.chrisProjects.lyricsScraper.models.Lyrics;
 import com.chrisProjects.lyricsScraper.models.Song;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
@@ -25,8 +26,8 @@ public class SongLyricsService {
         this.lyricsClient = lyricsClient;
     }
 
-    public String getSongLyrics(String artistName, String songName){
-        String lyrics = null;
+    public Lyrics getSongLyrics(String artistName, String songName){
+        Lyrics lyrics = null;
         String artistNameFixed = StringUtils.stripAccents( artistName.trim().replace("-", " "));
         songName = StringUtils.stripAccents(songName.trim());
         int indexOfParenthesis = songName.indexOf("(");
@@ -51,8 +52,9 @@ public class SongLyricsService {
             }
         }
         if(songResult!=null){
-            lyrics = songResult.getSongLyrics();
-            return lyrics;
+            if(songResult.getSyncedLyrics() == null)
+                addSyncedLyrics(songResult, artistName.trim(), songName);
+            return new Lyrics(songResult.getSongLyrics(), songResult.getSyncedLyrics());
         }
         else //database doesnt have the record, get it from the lyrics client
         {
@@ -63,7 +65,16 @@ public class SongLyricsService {
         return lyrics;
     }
 
-    public void createLyricsRecord(String artistName, String songName, String lyrics){
+    /** For songs saved before timestamps were. */
+    private void addSyncedLyrics(Song song, String artistName, String songName){
+        Lyrics fetched = lyricsClient.fetchLyrics(artistName, songName);
+        if(fetched == null)
+            return;
+        song.setSyncedLyrics(fetched.synced());
+        songDao.updateSong(song);
+    }
+
+    public void createLyricsRecord(String artistName, String songName, Lyrics lyrics){
         System.out.println("saving to db... ");
         Artist artist = artistDao.getArtistByName(artistName.replace("-", " "));
         System.out.println(artist);
@@ -73,7 +84,8 @@ public class SongLyricsService {
         }
         Song song = new Song(cleanTitle(songName));
         song.setArtist(artist);
-        song.setSongLyrics(lyrics);
+        song.setSongLyrics(lyrics.plain());
+        song.setSyncedLyrics(lyrics.synced());
         songDao.createSong(song);
     }
 

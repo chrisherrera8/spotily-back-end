@@ -1,5 +1,6 @@
 package com.chrisProjects.lyricsScraper.services;
 
+import com.chrisProjects.lyricsScraper.models.Lyrics;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -25,7 +26,7 @@ public class LrclibClient implements LyricsClient {
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     @Override
-    public String fetchLyrics(String artistName, String songName){
+    public Lyrics fetchLyrics(String artistName, String songName){
         try {
             HttpResponse<String> response = http.send(buildRequest(artistName, songName), HttpResponse.BodyHandlers.ofString());
             if(response.statusCode() == 200)
@@ -49,9 +50,11 @@ public class LrclibClient implements LyricsClient {
     }
 
     /** Returns null for instrumentals, which have no lyrics. */
-    static String parseLyrics(String json){
-        JsonNode lyrics = JSON.readTree(json).path("plainLyrics");
-        return lyrics.isString() && !lyrics.stringValue().isBlank() ? lyrics.stringValue() : null;
+    static Lyrics parseLyrics(String json){
+        JsonNode song = JSON.readTree(json);
+        String plain = song.path("plainLyrics").stringValue("");
+        String synced = song.path("syncedLyrics").stringValue("");
+        return plain.isBlank() ? null : new Lyrics(plain, synced);
     }
 
     private static String encode(String value){

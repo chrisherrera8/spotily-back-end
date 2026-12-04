@@ -7,5 +7,6 @@ import java.util.List;
 public interface SongDao {
     public void createSong(Song song);
     public List<Song> getSongByName(String name);
+    public void updateSong(Song song);
     public void deleteSong(Song  song);
 }

@@ -29,6 +29,9 @@ public class Song {
     @Column(name = "song_lyrics")
     String songLyrics;
 
+    @Column(name = "synced_lyrics")
+    String syncedLyrics;
+
     public Song() { }
 
     public Song(String songName, Date posted, String songLyrics) {
@@ -79,6 +82,14 @@ public class Song {
 
     public void setSongLyrics(String songLyrics) {
         this.songLyrics = songLyrics;
+    }
+
+    public String getSyncedLyrics() {
+        return syncedLyrics;
+    }
+
+    public void setSyncedLyrics(String syncedLyrics) {
+        this.syncedLyrics = syncedLyrics;
     }
 
     @Override

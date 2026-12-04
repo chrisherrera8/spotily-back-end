@@ -12,10 +12,22 @@ With Docker installed, run:
 docker compose up --build
 ```
 
-This builds the app, starts Postgres, and creates the tables. The server runs on port 8080:
+This builds the app, starts Postgres, and creates the tables. The server runs on port 5000:
 
 ```sh
-curl "http://localhost:8080/songLyrics?artist=Adele&songName=Hello"
+curl "http://localhost:5000/songLyrics?artist=Adele&songName=Hello"
 ```
 
 Run the same command again to pick up code changes. To reset the database, run `docker compose down -v`.
+
+`syncedLyrics` in the response has the time each line starts, in milliseconds. It's empty if LRCLIB has no timestamps for the song:
+
+```json
+{"artist": "Adele", "song": "Hello", "lyrics": "Hello, it's me\n...", "syncedLyrics": [{"timeMs": 6220, "text": "Hello, it's me"}, ...]}
+```
+
+Databases created before `syncedLyrics` was added need a new column:
+
+```sql
+ALTER TABLE songs ADD COLUMN IF NOT EXISTS synced_lyrics TEXT;
+```
