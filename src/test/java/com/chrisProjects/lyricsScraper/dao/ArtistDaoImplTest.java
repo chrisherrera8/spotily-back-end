@@ -18,15 +18,15 @@ class ArtistDaoImplTest {
 
     @BeforeEach
     void addArtist(){
-        savedArtist = new Artist("Justin Beiber");
+        savedArtist = new Artist("Red Hot Chilli Peppers");
         new ArtistDaoImpl().createArtist(savedArtist);
     }
 
     @AfterEach
     void removeArtist(){
         ArtistDaoImpl dao = new ArtistDaoImpl();
-        dao.deleteArtist(new Artist("Justin Beiber"));
-        dao.deleteArtist(new Artist("Justin Beiver")); // renamed by updateArtistTest
+        dao.deleteArtist(new Artist("Red Hot Chilli Peppers"));
+        dao.deleteArtist(new Artist("RHCP")); // renamed by updateArtistTest
     }
 
     @Test
@@ -57,26 +57,26 @@ class ArtistDaoImplTest {
     void getArtistByIdTest(){
         Artist result = new ArtistDaoImpl().getArtistById(savedArtist.getArtistId());
         assertNotNull(result);
-        assertEquals("Justin Beiber", result.getArtistName());
+        assertEquals("Red Hot Chilli Peppers", result.getArtistName());
     }
 
     @Test
     void updateArtistTest(){
         ArtistDaoImpl dao = new ArtistDaoImpl();
         Artist update = dao.getArtistById(savedArtist.getArtistId());
-        update.setArtistName("Justin Beiver");
+        update.setArtistName("RHCP");
         dao.updateArtist(update);
-        Artist testResult = dao.getArtistByName("Justin Beiver");
+        Artist testResult = dao.getArtistByName("RHCP");
         assertNotNull(testResult);
-        assertEquals("Justin Beiver", testResult.getArtistName());
+        assertEquals("RHCP", testResult.getArtistName());
     }
 
 
     @Test
     void deleteArtistTest(){
         ArtistDaoImpl dao = new ArtistDaoImpl();
-        dao.deleteArtist(new Artist("Justin Beiber"));
-        Artist result = dao.getArtistByName("Justin Beiber");
+        dao.deleteArtist(new Artist("Red Hot Chilli Peppers"));
+        Artist result = dao.getArtistByName("Red Hot Chilli Peppers");
        // System.out.println(result.getArtistName());
         assertNull(result);
 
