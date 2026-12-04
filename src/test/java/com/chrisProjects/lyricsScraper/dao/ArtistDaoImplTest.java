@@ -42,8 +42,11 @@ class ArtistDaoImplTest {
 
     @Test
     void getAllArtistsTest(){
-        List<Artist> artists = new ArtistDaoImpl().getAllArtists();
-        assertNotNull(artists);
+        ArtistDao dao = new ArtistDaoImpl();
+
+        List<Artist> artists = dao.getAllArtists();
+
+        assertTrue(artists.stream().anyMatch(artist -> artist.getArtistId() == savedArtist.getArtistId()));
     }
 
     @Test

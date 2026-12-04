@@ -29,6 +29,7 @@ class SongLyricsServiceTest {
         songDao.deleteSong(new Song("Test Anti Hero"));
         songDao.deleteSong(new Song("Test Wht Now"));
         songDao.deleteSong(new Song("Test New Song"));
+        songDao.deleteSong(new Song("Californication"));
         new ArtistDaoImpl().deleteArtist(new Artist(TEST_ARTIST));
     }
 
@@ -54,9 +55,9 @@ class SongLyricsServiceTest {
 
     @Test
     void createSongTest(){
-        String artist = "Bad Bunny";
-        String songName = "Yo Perreo Sola";
-        String fileName = "yo_perreo_sola.txt";
+        String artist = "Red Hot Chilli Peppers";
+        String songName = "Californication";
+        String fileName = "californication.txt";
         service.createLyricsRecord(artist, songName,fileName);
     }
 
