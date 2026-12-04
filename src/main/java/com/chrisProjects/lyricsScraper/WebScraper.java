@@ -87,7 +87,7 @@ public class WebScraper {
                 String lyricsInfo = future.get();
                 if (lyricsInfo==null) return;
                 String[] songAndLyrics = lyricsInfo.split(WebScraper.SONG_LYRIC_DELIMITER);
-                String songName = songAndLyrics[0].replace("?", "").replace("*","").replace("-", " ").trim();
+                String songName = songAndLyrics[0];
                 String lyrics = songAndLyrics[1].replace('-', ' ');
                 if(singleSong!=null)
                     this.singleSongLyrics = lyrics;

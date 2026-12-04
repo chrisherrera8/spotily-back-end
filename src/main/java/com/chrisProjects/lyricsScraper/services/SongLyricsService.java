@@ -32,10 +32,12 @@ public class SongLyricsService {
         if(indexOfParenthesis>0){
             songName = songName.substring(0, indexOfParenthesis).trim();
         }
-        int indexOfDash = songName.indexOf("-");
+        // Spotify suffixes such as "Hello - Remastered"; the spaces keep titles like "Anti-Hero" whole
+        int indexOfDash = songName.indexOf(" - ");
         if(indexOfDash>0){
             songName = songName.substring(0, indexOfDash).trim();
         }
+        songName = cleanTitle(songName);
 
         List<Song> songs = songDao.getSongByName(songName);
         Song songResult = null;
@@ -69,10 +71,15 @@ public class SongLyricsService {
             artist = new Artist(artistName.replace("-", " "));
             artistDao.createArtist(artist);
         }
-        Song song = new Song(songName);
+        Song song = new Song(cleanTitle(songName));
         song.setArtist(artist);
         song.setSongLyrics(lyrics);
         songDao.createSong(song);
+    }
+
+    /** The form titles are stored in. Use it for both saving and looking up, or songs won't be found again. */
+    static String cleanTitle(String title){
+        return title.replace("?", "").replace("*", "").replace("-", " ").trim();
     }
 
 }
