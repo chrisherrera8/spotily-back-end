@@ -1,7 +1,6 @@
 package com.chrisProjects.lyricsScraper.services;
 
 import com.chrisProjects.lyricsScraper.Utils.Utls;
-import com.chrisProjects.lyricsScraper.WebScraper;
 import com.chrisProjects.lyricsScraper.dao.ArtistDaoImpl;
 import com.chrisProjects.lyricsScraper.dao.SongDaoImpl;
 import com.chrisProjects.lyricsScraper.models.Artist;
@@ -18,10 +17,12 @@ public class SongLyricsService {
 
     private SongDaoImpl songDao;
     private ArtistDaoImpl artistDao;
+    private LyricsClient lyricsClient;
 
-    public SongLyricsService() {
+    public SongLyricsService(LyricsClient lyricsClient) {
         songDao = new SongDaoImpl();
         artistDao = new ArtistDaoImpl();
+        this.lyricsClient = lyricsClient;
     }
 
     public String getSongLyrics(String artistName, String songName){
@@ -32,12 +33,13 @@ public class SongLyricsService {
         if(indexOfParenthesis>0){
             songName = songName.substring(0, indexOfParenthesis).trim();
         }
-        int indexOfDash = songName.indexOf("-");
+        // Spotify suffixes such as "Hello - Remastered"; the spaces keep titles like "Anti-Hero" whole
+        int indexOfDash = songName.indexOf(" - ");
         if(indexOfDash>0){
             songName = songName.substring(0, indexOfDash).trim();
         }
 
-        List<Song> songs = songDao.getSongByName(songName);
+        List<Song> songs = songDao.getSongByName(cleanTitle(songName));
         Song songResult = null;
         if(songs != null) {
             for (Song song : songs) {
@@ -52,11 +54,11 @@ public class SongLyricsService {
             lyrics = songResult.getSongLyrics();
             return lyrics;
         }
-        else //database doesnt have the record, let the web scraper do its thing
+        else //database doesnt have the record, get it from the lyrics client
         {
-            WebScraper singleSongWebScraper = new WebScraper(artistName, songName);
-            singleSongWebScraper.runScrapper();
-            lyrics = singleSongWebScraper.getSingleSongLyrics();
+            lyrics = lyricsClient.fetchLyrics(artistName.trim(), songName);
+            if(lyrics != null)
+                createLyricsRecord(artistNameFixed, songName, lyrics);
         }
         return lyrics;
     }
@@ -69,10 +71,15 @@ public class SongLyricsService {
             artist = new Artist(artistName.replace("-", " "));
             artistDao.createArtist(artist);
         }
-        Song song = new Song(songName);
+        Song song = new Song(cleanTitle(songName));
         song.setArtist(artist);
         song.setSongLyrics(lyrics);
         songDao.createSong(song);
+    }
+
+    /** The form titles are stored in. Use it for both saving and looking up, or songs won't be found again. */
+    static String cleanTitle(String title){
+        return title.replace("?", "").replace("*", "").replace("-", " ").trim();
     }
 
 }

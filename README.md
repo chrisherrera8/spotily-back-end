@@ -2,8 +2,7 @@ Spring Boot application used to serve lyrics to a web application where users ca
 
 The application uses Spring Boot and Spring MVC to build a web server that is attached to a Postgres database instance to store lyrics records.
 JPA Hibernate was used for the application to communicate with the database and take care of the mappings between Java POJOs and database records.
-A single endpoint is exposed to serve lyrics information about a song from a specific artist. The application first tries to fetch any existing records of the information requested. If there is no record of the song, a web scraper is launched to look for the lyrics on genius.com, using the artist and song provided by the client.
-The web scraper does a bit of cleaning on the request parameters in order to get the best matching URL for the song. However, because some song and artist names do not result in a URL that has the lyrics, the retrieval is not always successful.
+A single endpoint is exposed to serve lyrics information about a song from a specific artist. The application first tries to fetch any existing records of the information requested. If there is no record of the song, the lyrics are fetched from [LRCLIB](https://lrclib.net/docs) and saved. If LRCLIB doesn't have the song, the endpoint returns 204 with no content.
 
 ## Local development
 

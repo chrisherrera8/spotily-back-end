@@ -3,6 +3,7 @@ package com.chrisProjects.lyricsScraper.dao;
 import com.chrisProjects.lyricsScraper.Utils.HibernateUtil;
 import com.chrisProjects.lyricsScraper.models.Artist;
 import com.chrisProjects.lyricsScraper.models.Genre;
+import jakarta.persistence.criteria.CriteriaQuery;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.hibernate.query.Query;
@@ -35,9 +36,9 @@ public class ArtistDaoImpl implements ArtistDao {
     public List<Artist> getAllArtists() {
         List<Artist> artists = new ArrayList<>();
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            String hql = "From Artist";
-            Query query = session.createQuery(hql);
-            artists.addAll(query.list());
+            CriteriaQuery<Artist> query = session.getCriteriaBuilder().createQuery(Artist.class);
+            query.from(Artist.class);
+            artists.addAll(session.createQuery(query).getResultList());
         } catch(Exception e ){
             System.out.println(e.getCause());
         }

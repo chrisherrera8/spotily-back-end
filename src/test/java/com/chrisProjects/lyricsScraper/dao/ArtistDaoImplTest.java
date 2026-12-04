@@ -27,6 +27,7 @@ class ArtistDaoImplTest {
         ArtistDaoImpl dao = new ArtistDaoImpl();
         dao.deleteArtist(new Artist("Red Hot Chilli Peppers"));
         dao.deleteArtist(new Artist("RHCP")); // renamed by updateArtistTest
+        dao.deleteArtist(new Artist("The beattles")); // added by createArtistTest
     }
 
     @Test
@@ -42,8 +43,11 @@ class ArtistDaoImplTest {
 
     @Test
     void getAllArtistsTest(){
-        List<Artist> artists = new ArtistDaoImpl().getAllArtists();
-        assertNotNull(artists);
+        ArtistDao dao = new ArtistDaoImpl();
+
+        List<Artist> artists = dao.getAllArtists();
+
+        assertTrue(artists.stream().anyMatch(artist -> artist.getArtistId() == savedArtist.getArtistId()));
     }
 
     @Test

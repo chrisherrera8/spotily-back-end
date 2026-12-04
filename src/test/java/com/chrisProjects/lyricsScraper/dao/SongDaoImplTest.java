@@ -2,6 +2,7 @@ package com.chrisProjects.lyricsScraper.dao;
 
 import com.chrisProjects.lyricsScraper.models.Artist;
 import com.chrisProjects.lyricsScraper.models.Song;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +22,17 @@ class SongDaoImplTest {
     public void init(){
         dao = new SongDaoImpl();
         testSongName = "Jump";
+
+        Song song = new Song(testSongName);
+        song.setArtist(new ArtistDaoImpl().getArtistByName("Mark Anthony"));
+        song.setSongLyrics("x");
+        dao.createSong(song);
+    }
+
+    @AfterEach
+    void removeSongs(){
+        dao.deleteSong(new Song(testSongName));
+        dao.deleteSong(new Song("Te Conozco Bien")); // added by createSongTest
     }
 
     @Test
@@ -36,19 +48,21 @@ class SongDaoImplTest {
 
     @Test
     void createSongTest() throws ParseException {
+        String songName = "Te Conozco Bien";
         Song song = new Song();
         Artist artist = new ArtistDaoImpl().getArtistByName("Mark Anthony");
         song.setArtist(artist);
         song.setSongLyrics("te_conosco_bien.txt");
-        song.setSongName(testSongName);
+        song.setSongName(songName);
         SimpleDateFormat sdf = new SimpleDateFormat("yyy-MM-dd");
         Date dateWithoutTime = sdf.parse(sdf.format(new Date()));
         song.setPosted(dateWithoutTime);
-        dao.createSong(song);
-        List<Song> songs = dao.getSongByName(testSongName);
-        assertNotNull(songs);
-        assertEquals(testSongName, songs.get(0).getSongName());
 
+        dao.createSong(song);
+
+        List<Song> songs = dao.getSongByName(songName);
+        assertNotNull(songs);
+        assertEquals(songName, songs.get(0).getSongName());
     }
 
     @Test
