@@ -2,6 +2,7 @@ package com.chrisProjects.lyricsScraper;
 
 import com.chrisProjects.lyricsScraper.Utils.Utls;
 import com.chrisProjects.lyricsScraper.models.Song;
+import com.chrisProjects.lyricsScraper.services.LrclibClient;
 import com.chrisProjects.lyricsScraper.services.SongLyricsService;
 import org.apache.commons.lang3.StringUtils;
 import org.jsoup.HttpStatusException;
@@ -40,14 +41,14 @@ public class WebScraper {
         this.artist = StringUtils.stripAccents(artist.replace(" ", "-"));
         executor = Executors.newFixedThreadPool(DEFAULT_THREAD_NUMBER);
         songLyricExecutor = Executors.newFixedThreadPool(DEFAULT_THREAD_NUMBER);
-        lyricsService = new SongLyricsService();
+        lyricsService = new SongLyricsService(new LrclibClient());
     }
 
     public WebScraper(String artist, int numThreads, int numLyricThreads){
         this.artist = StringUtils.stripAccents(artist.replace(" ", "-"));
         executor = Executors.newFixedThreadPool(numThreads);
         songLyricExecutor = Executors.newFixedThreadPool(numLyricThreads);
-        lyricsService = new SongLyricsService();
+        lyricsService = new SongLyricsService(new LrclibClient());
 
     }
 
@@ -56,7 +57,7 @@ public class WebScraper {
         this.singleSong = StringUtils.stripAccents(song.trim().replace(" ", "-"));
         executor = Executors.newFixedThreadPool(1);
         songLyricExecutor = Executors.newFixedThreadPool(1);
-        lyricsService = new SongLyricsService();
+        lyricsService = new SongLyricsService(new LrclibClient());
     }
 
     public void runScrapper(){

@@ -14,12 +14,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SongLyricsServiceTest {
     private static final String TEST_ARTIST = "Test Title Artist";
+    private static final LyricsClient NO_LYRICS = (artist, song) -> null;
     private static SongLyricsService service;
 
     @BeforeAll
     public static void init(){
         System.setProperty("org.jboss.logging.provider", "");
-        service = new SongLyricsService();
+        service = new SongLyricsService(NO_LYRICS);
     }
 
     @AfterEach
@@ -27,18 +28,28 @@ class SongLyricsServiceTest {
         SongDaoImpl songDao = new SongDaoImpl();
         songDao.deleteSong(new Song("Test Anti Hero"));
         songDao.deleteSong(new Song("Test Wht Now"));
-        songDao.deleteSong(new Song("Hello"));
+        songDao.deleteSong(new Song("Test New Song"));
         new ArtistDaoImpl().deleteArtist(new Artist(TEST_ARTIST));
     }
 
     @Test
-    void getLyricsTest(){
-        String artist = "Adele";
-        String song = "Hello";
+    void fetchesAndSavesSongMissingFromDatabase(){
+        SongLyricsService fetchingService = new SongLyricsService((artist, song) -> "fetched lyrics");
 
-        String lyrics = service.getSongLyrics(artist, song);
+        String fetched = fetchingService.getSongLyrics(TEST_ARTIST, "Test New Song");
+        String saved = service.getSongLyrics(TEST_ARTIST, "Test New Song");
 
-        assertNotNull(lyrics);
+        assertEquals("fetched lyrics", fetched);
+        assertEquals("fetched lyrics", saved);
+    }
+
+    @Test
+    void returnsNullWhenClientHasNoLyrics(){
+        String song = "Test New Song";
+
+        String lyrics = service.getSongLyrics(TEST_ARTIST, song);
+
+        assertNull(lyrics);
     }
 
     @Test

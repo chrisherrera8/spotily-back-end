@@ -19,10 +19,10 @@ public class SongLyricsService {
     private ArtistDaoImpl artistDao;
     private LyricsClient lyricsClient;
 
-    public SongLyricsService() {
+    public SongLyricsService(LyricsClient lyricsClient) {
         songDao = new SongDaoImpl();
         artistDao = new ArtistDaoImpl();
-        lyricsClient = new LyricsClient();
+        this.lyricsClient = lyricsClient;
     }
 
     public String getSongLyrics(String artistName, String songName){
@@ -54,7 +54,7 @@ public class SongLyricsService {
             lyrics = songResult.getSongLyrics();
             return lyrics;
         }
-        else //database doesnt have the record, get it from LRCLIB
+        else //database doesnt have the record, get it from the lyrics client
         {
             lyrics = lyricsClient.fetchLyrics(artistName.trim(), songName);
             if(lyrics != null)
